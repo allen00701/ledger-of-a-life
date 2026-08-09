@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger of a Life</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#161b30; --bg2:#10142400;
+    --paper:#EDE8DC; --paper-dim:#e2dcca;
+    --ink:#241f1a; --ink-dim:#5c5445;
+    --gold:#C9A24B; --gold-dim:#a8863b;
+    --sage:#6B8F71; --rust:#B5563C;
+    --slate:#8b97b8; --slate-dim:#5c6b8a;
+    --line: rgba(201,162,75,0.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 20% -10%, #232a4a 0%, transparent 55%),
+      radial-gradient(ellipse at 100% 110%, #1c2140 0%, transparent 50%),
+      var(--bg);
+    color:var(--slate);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+    padding:28px 16px 60px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+  .masthead{
+    display:flex; align-items:baseline; justify-content:space-between;
+    border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:22px;
+  }
+  .masthead .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em;
+    color:var(--gold); text-transform:uppercase;
+  }
+  .masthead h1{
+    font-family:'Fraunces', serif; font-weight:600; font-size:26px; color:#f2eee0;
+    margin:4px 0 0; letter-spacing:.01em;
+  }
+  .masthead .clock{
+    font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--slate); text-align:right;
+  }
+  .masthead .clock b{color:var(--gold); font-size:20px; display:block; font-weight:600;}
+
+  /* ID card */
+  .idcard{
+    background:var(--paper); color:var(--ink); border-radius:14px; padding:18px 20px;
+    display:flex; gap:18px; align-items:center;
+    box-shadow: 0 14px 30px -14px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.06);
+    position:relative; overflow:hidden; margin-bottom:16px;
+  }
+  .idcard::after{
+    content:''; position:absolute; right:-30px; top:-30px; width:120px;height:120px;
+    border-radius:50%; background:radial-gradient(circle, rgba(201,162,75,.18), transparent 70%);
+  }
+  .avatar{
+    width:74px; height:74px; border-radius:50%; flex:none; position:relative;
+    box-shadow: inset 0 -6px 10px rgba(0,0,0,.18), 0 0 0 3px var(--paper), 0 0 0 4px var(--gold-dim);
+  }
+  .avatar .hair{
+    position:absolute; top:-6px; left:50%; transform:translateX(-50%);
+    width:70px; height:40px; border-radius:50% 50% 0 0;
+  }
+  .avatar .specs{
+    position:absolute; top:32px; left:10px; width:54px; height:12px;
+    border:2px solid #2a2a2a; border-radius:3px; opacity:0;
+  }
+  .avatar.old .specs{opacity:.85;}
+  .idmeta{flex:1; min-width:0;}
+  .idmeta .name{font-family:'Fraunces',serif; font-weight:600; font-size:20px; color:var(--ink);}
+  .idmeta .sub{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-dim); margin-top:3px; line-height:1.6;}
+  .idmeta .sub span{display:inline-block; margin-right:12px;}
+
+  /* stats */
+  .stats{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; margin-bottom:18px;
+  }
+  .stat-row{
+    background:rgba(237,232,220,.05); border:1px solid var(--line); border-radius:8px;
+    padding:8px 10px;
+  }
+  .stat-row .top{display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:11px; margin-bottom:5px;}
+  .stat-row .top .label{color:var(--slate); letter-spacing:.06em; text-transform:uppercase;}
+  .stat-row .top .val{color:#f2eee0; font-weight:600;}
+  .bar-track{height:5px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden;}
+  .bar-fill{height:100%; border-radius:4px; transition:width .5s ease;}
+
+  /* event card */
+  .card{
+    background:var(--paper); color:var(--ink); border-radius:14px; padding:26px 26px 22px;
+    box-shadow: 0 20px 40px -18px rgba(0,0,0,.6);
+    animation:riseIn .45s ease;
+  }
+  @keyframes riseIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+  .card .age-tag{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--gold-dim);
+    text-transform:uppercase; letter-spacing:.12em; margin-bottom:6px;
+  }
+  .card h2{font-family:'Fraunces',serif; font-size:23px; font-weight:600; margin:0 0 12px; line-height:1.25;}
+  .card p.narr{font-size:15px; line-height:1.65; color:#3a332b; margin:0 0 18px;}
+  .choices{display:flex; flex-direction:column; gap:10px;}
+  .choice-btn{
+    text-align:left; border:1px solid rgba(36,31,26,.16); background:#fbf9f2;
+    border-radius:10px; padding:13px 16px; cursor:pointer; font-family:'IBM Plex Sans',sans-serif;
+    transition:border-color .15s, transform .1s, background .15s;
+  }
+  .choice-btn:hover{border-color:var(--gold-dim); background:#fff; transform:translateY(-1px);}
+  .choice-btn:active{transform:translateY(0);}
+  .choice-btn .clabel{font-weight:600; font-size:14.5px; color:var(--ink);}
+  .choice-btn .csub{font-size:12.5px; color:var(--ink-dim); margin-top:3px;}
+  .continue-btn{
+    margin-top:4px; align-self:flex-start; background:var(--ink); color:var(--paper);
+    border:none; border-radius:8px; padding:11px 22px; font-family:'IBM Plex Mono',monospace;
+    font-size:13px; letter-spacing:.05em; cursor:pointer; text-transform:uppercase;
+  }
+  .continue-btn:hover{background:#3a332b;}
+
+  /* matrix */
+  .matrix-note{
+    background:rgba(107,143,113,.12); border-left:3px solid var(--sage); padding:9px 12px;
+    font-size:12.5px; color:#3d4a3f; border-radius:0 6px 6px 0; margin-bottom:16px; line-height:1.5;
+  }
+  table.payoff{width:100%; border-collapse:collapse; margin-bottom:16px; font-size:12px; font-family:'IBM Plex Mono',monospace;}
+  table.payoff th, table.payoff td{border:1px solid rgba(36,31,26,.15); padding:6px 8px; text-align:center;}
+  table.payoff th{background:rgba(36,31,26,.06); font-weight:600;}
+  table.payoff td.rowh{text-align:left; font-weight:600; background:rgba(36,31,26,.03);}
+
+  /* result flash */
+  .result-box{
+    background:#2a2f1f0d; border:1px dashed var(--gold-dim); border-radius:10px;
+    padding:14px 16px; margin-bottom:16px; font-size:14px; color:var(--ink);
+  }
+  .result-box .deltas{margin-top:8px; display:flex; flex-wrap:wrap; gap:6px;}
+  .delta-chip{font-family:'IBM Plex Mono',monospace; font-size:11px; padding:3px 8px; border-radius:20px; font-weight:600;}
+  .delta-pos{background:rgba(107,143,113,.18); color:#3d5c40;}
+  .delta-neg{background:rgba(181,86,60,.15); color:#8a3a26;}
+
+  /* timeline stamps */
+  .timeline{margin-top:18px;}
+  .timeline .th{font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--slate-dim); margin-bottom:8px;}
+  .stamps{display:flex; gap:6px; overflow-x:auto; padding-bottom:6px;}
+  .stamp{
+    flex:none; width:34px; height:34px; border-radius:50%; border:1.5px solid var(--gold-dim);
+    display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace;
+    font-size:9.5px; color:var(--gold); background:rgba(201,162,75,.06); animation:pop .35s ease;
+  }
+  @keyframes pop{ from{transform:scale(.4); opacity:0;} to{transform:scale(1); opacity:1;} }
+
+  /* log */
+  .log-wrap{margin-top:14px;}
+  .log-toggle{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--slate); background:none;
+    border:1px solid var(--line); border-radius:6px; padding:6px 10px; cursor:pointer; letter-spacing:.05em;
+  }
+  .log-list{
+    margin-top:10px; max-height:220px; overflow-y:auto; border:1px solid var(--line); border-radius:10px;
+    padding:4px 0; display:none;
+  }
+  .log-list.open{display:block;}
+  .log-item{padding:8px 14px; border-bottom:1px solid var(--line); font-size:12.5px; line-height:1.5;}
+  .log-item:last-child{border-bottom:none;}
+  .log-item .a{font-family:'IBM Plex Mono',monospace; color:var(--gold); margin-right:8px;}
+
+  /* intro / end */
+  .center-card{background:var(--paper); color:var(--ink); border-radius:16px; padding:34px 28px; text-align:center;}
+  .center-card h2{font-family:'Fraunces',serif; font-size:26px; margin:14px 0 6px;}
+  .center-card p{font-size:14.5px; color:var(--ink-dim); line-height:1.6;}
+  .big-avatar{width:100px;height:100px;margin:0 auto;position:relative;border-radius:50%;
+    box-shadow: inset 0 -8px 14px rgba(0,0,0,.2), 0 0 0 4px var(--paper), 0 0 0 5px var(--gold-dim);}
+  .big-avatar .hair{position:absolute; top:-9px; left:50%; transform:translateX(-50%); width:96px; height:54px; border-radius:50% 50% 0 0;}
+  .begin-btn{
+    margin-top:22px; background:var(--gold); color:#241f1a; border:none; border-radius:9px;
+    padding:13px 28px; font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px;
+    letter-spacing:.06em; text-transform:uppercase; cursor:pointer;
+  }
+  .begin-btn:hover{background:#dcb35d;}
+  .facts{display:flex; justify-content:center; gap:18px; flex-wrap:wrap; margin-top:16px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-dim);}
+  .facts b{display:block; color:var(--ink); font-size:14px;}
+
+  .epitaph{font-family:'Fraunces',serif; font-style:italic; font-size:16px; color:var(--ink); margin:16px 0; line-height:1.6;}
+  .legacy-score{font-family:'IBM Plex Mono',monospace; font-size:38px; color:var(--gold-dim); font-weight:600; margin:6px 0;}
+  .end-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:20px 0; text-align:left;}
+  .end-stats .es{background:rgba(36,31,26,.05); border-radius:8px; padding:8px 10px;}
+  .end-stats .es .l{font-family:'IBM Plex Mono',monospace; font-size:9.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-dim);}
+  .end-stats .es .v{font-family:'IBM Plex Mono',monospace; font-size:16px; font-weight:600;}
+
+  footer{text-align:center; margin-top:28px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--slate-dim); letter-spacing:.04em;}
+
+  @media (max-width:480px){
+    .stats{grid-template-columns:1fr;}
+    .idcard{flex-direction:column; text-align:center;}
+    .end-stats{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .card{animation:none;} .stamp{animation:none;}
+  }
+
+  /* ---------- report screen ---------- */
+  .report-actions{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
+  .report-actions button{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.05em; text-transform:uppercase;
+    border:none; border-radius:8px; padding:10px 16px; cursor:pointer;
+  }
+  .btn-primary{background:var(--gold); color:#241f1a;}
+  .btn-primary:hover{background:#dcb35d;}
+  .btn-ghost{background:rgba(237,232,220,.08); color:#f2eee0; border:1px solid var(--line) !important;}
+  .btn-ghost:hover{background:rgba(237,232,220,.15);}
+  #reportRoot{background:var(--paper); color:var(--ink); border-radius:16px; padding:26px 24px 30px;}
+  .rep-h1{font-family:'Fraunces',serif; font-size:24px; font-weight:600; margin:0 0 4px;}
+  .rep-sub{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-dim); letter-spacing:.08em; text-transform:uppercase; margin-bottom:20px;}
+  .verdict-card{
+    display:flex; align-items:center; gap:16px; background:rgba(36,31,26,.04);
+    border-radius:12px; padding:16px 18px; margin-bottom:22px; border:1px solid rgba(36,31,26,.1);
+  }
+  .verdict-badge{
+    flex:none; width:72px; height:72px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:20px; color:#fff;
+  }
+  .verdict-text h3{margin:0 0 4px; font-family:'Fraunces',serif; font-size:19px;}
+  .verdict-text p{margin:0; font-size:13px; color:var(--ink-dim); line-height:1.5;}
+  .rep-section{margin-bottom:26px;}
+  .rep-section h4{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--gold-dim); border-bottom:1px solid rgba(36,31,26,.12); padding-bottom:6px; margin-bottom:12px;
+  }
+  .rep-section p.insight{font-size:13.5px; line-height:1.6; margin:6px 0;}
+  .chart-box{background:#fff; border-radius:10px; padding:12px; margin-bottom:10px; border:1px solid rgba(36,31,26,.08);}
+  .chart-box canvas{max-height:260px;}
+  .stat-var-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px;}
+  @media (max-width:520px){ .stat-var-grid{grid-template-columns:1fr;} }
+  .var-card{background:rgba(36,31,26,.04); border-radius:10px; padding:10px 12px; font-size:12.5px;}
+  .var-card .vt{font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-dim);}
+  .var-card .vv{font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:600; margin-top:2px;}
+  .var-card .vp{font-size:11.5px; color:var(--ink-dim); margin-top:3px;}
+  table.ledger{width:100%; border-collapse:collapse; font-size:12px;}
+  table.ledger th, table.ledger td{border-bottom:1px solid rgba(36,31,26,.1); padding:6px 8px; text-align:left; vertical-align:top;}
+  table.ledger th{font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-dim);}
+  .tag{display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10px; padding:2px 7px; border-radius:20px; font-weight:600; text-transform:uppercase; letter-spacing:.03em;}
+  .tag-collaborator{background:rgba(107,143,113,.2); color:#3d5c40;}
+  .tag-defector{background:rgba(181,86,60,.18); color:#8a3a26;}
+  .tag-balanced{background:rgba(201,162,75,.22); color:#8a6a1f;}
+  .tag-neutral{background:rgba(139,151,184,.2); color:#48506b;}
+  .tree{position:relative; padding-left:20px; border-left:2px solid rgba(36,31,26,.15); margin-left:6px;}
+  .tree-node{position:relative; padding:4px 0 14px 16px;}
+  .tree-node::before{
+    content:''; position:absolute; left:-27px; top:6px; width:11px; height:11px; border-radius:50%;
+    border:2px solid #fff; box-shadow:0 0 0 1px rgba(36,31,26,.2);
+  }
+  .tree-node.n-collaborator::before{background:var(--sage);}
+  .tree-node.n-defector::before{background:var(--rust);}
+  .tree-node.n-balanced::before{background:var(--gold-dim);}
+  .tree-node.n-neutral::before{background:var(--slate-dim);}
+  .tree-node .tn-age{font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-dim); margin-right:6px;}
+  .tree-node .tn-title{font-weight:600; font-size:13px;}
+  .tree-node .tn-choice{font-size:12.5px; color:var(--ink-dim); margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<footer>A LIFE, SIMULATED &mdash; every choice is a move in a game whose other players are time, chance, and the people around you.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* ---------- helpers ---------- */
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=arr=>arr[rand(0,arr.length-1)];
+const clamp=(v,mn=0,mx=100)=>Math.max(mn,Math.min(mx,v));
+const clamp01=v=>Math.max(0,Math.min(1,v));
+function weightedPick(pairs){
+  const total=pairs.reduce((s,p)=>s+p[1],0);
+  let r=Math.random()*total;
+  for(const [val,w] of pairs){ if(r<w) return val; r-=w; }
+  return pairs[pairs.length-1][0];
+}
+const fmtSigned=n=>(n>0?'+':'')+n;
+
+/* ---------- name / trait pools ---------- */
+const FIRST_M=['Ezra','Marcus','Idris','Leo','Kai','Tomas','Rohan','Femi','Hugo','Aiden','Malik','Soren','Diego','Amir','Nikolai','Owen','Yusuf','Cole','Bram','Theo'];
+const FIRST_F=['Amara','Nadia','Sofia','Elena','Priya','June','Mireille','Zora','Ines','Willa','Kavya','Lina','Freya','Aisha','Noor','Talia','Ines','Maren','Sena','Ruth'];
+const SURNAMES=['Okafor','Reyes','Bennett','Kowalski','Haddad','Lindqvist','Fontaine','Ibrahim','Marsh','Novak','Dubois','Whitfield','Santos','Larsen','Adeyemi','Voss','Carreras','Osei','Halvorsen','Kimura'];
+const COMPLEXIONS=[
+  {label:'deep',hex:'#4A3221',hair:['#141414','#241a12']},
+  {label:'rich brown',hex:'#6B4226',hair:['#141414','#2b1c10']},
+  {label:'medium brown',hex:'#8D5B3F',hair:['#241a12','#3b2417']},
+  {label:'olive',hex:'#C68A59',hair:['#3b2417','#5b3a29']},
+  {label:'tan',hex:'#D2A679',hair:['#5b3a29','#7a3b2e']},
+  {label:'fair',hex:'#E8C6A0',hair:['#8a5a34','#c9a24b']},
+  {label:'pale',hex:'#F2DCC4',hair:['#c9a24b','#7a3b2e']},
+];
+const TIERS=[['Poor',0.15],['Working-class',0.30],['Middle-class',0.30],['Upper-middle-class',0.18],['Wealthy',0.07]];
+const TIER_WEALTH={'Poor':10,'Working-class':25,'Middle-class':45,'Upper-middle-class':65,'Wealthy':85};
+const PLACES=['a small rural town','a dense metropolis','a quiet coastal city','a sprawling suburb','a mountain village','an industrial river city','a farming community','a port city','a desert crossroads town','a university town'];
+const COUNTRIES=['the United States','Nigeria','India','Brazil','Japan','Germany','Kenya','the Philippines','Mexico','the United Kingdom','South Korea','Poland','Vietnam','Egypt','Canada'];
+
+function genName(sex){
+  const first = sex==='Male'?pick(FIRST_M):pick(FIRST_F);
+  return `${first} ${pick(SURNAMES)}`;
+}
+
+/* ---------- state ---------- */
+let state=null;
+function newLife(){
+  const sex = weightedPick([['Male',49],['Female',51]]);
+  const complexion = pick(COMPLEXIONS);
+  const tier = weightedPick(TIERS);
+  const country = pick(COUNTRIES);
+  const place = pick(PLACES);
+  const baseW = TIER_WEALTH[tier];
+  state = {
+    name: genName(sex), sex, complexion, tier, country, place,
+    hairColor: pick(complexion.hair),
+    age:0, alive:true, screen:'intro',
+    stats:{
+      wealth: clamp(baseW+rand(-8,8)),
+      health: clamp(72+rand(-8,15)),
+      happiness: clamp(58+rand(-10,12)),
+      education: clamp(5+rand(-2,4)),
+      career: 0,
+      love: 50,
+      family: clamp(60+rand(-10,10)),
+      faith: clamp(50+rand(-15,15)),
+    },
+    flags:{ college:null, partner:false, married:false, kids:0, house:false, faithPath:null, job:null },
+    log:[], stamps:[], milestoneIndex:0, elderStep:0, pendingResult:null,
+    decisions:[], history:[],
+  };
+  state.initialSnapshot = {stats:{...state.stats}};
+  state.history.push({age:0, stats:{...state.stats}});
+}
+
+function addLog(txt){ state.log.unshift({age:state.age, txt}); }
+function addStamp(){ state.stamps.push(state.age); state.history.push({age:state.age, stats:{...state.stats}}); }
+
+/* ---------- game-theory classification of decisions ----------
+   Heuristic reading of each choice's label/title: does it lean toward
+   cooperation (trust, sharing, mutual benefit), defection (self-interest
+   at the other side's expense), or a hedged/neutral middle path? This
+   powers the end-of-life Collaborator/Defector report. */
+function classifyStrategy(title, label){
+  const l = (label||'').toLowerCase();
+  const rules = [
+    [/negotiate hard|compete hard|grab it back|quietly hold|hold some back|aggressive: stocks|limited involvement/, 'defector'],
+    [/collaborate|contribute fully|fully & transparently|share it and suggest|fund it fully|mentor|donate significantly|primary caregiving|deeply, actively involved|follow the family tradition/, 'collaborator'],
+    [/counter moderately|contribute your fair share|accept as offered|stay neutral|conservative: bonds|balanced: index|semi-retire|moderate balance/, 'balanced'],
+  ];
+  for(const [re,type] of rules){ if(re.test(l)) return type; }
+  return 'neutral';
+}
+function recordDecision(rec){ state.decisions.push(rec); }
+
+/* ---------- dominant-strategy analysis ----------
+   For every decision (matrix or plain choice) we work out, ex-ante, which
+   option a purely rational expected-value player would have picked, so
+   the report can show "what you chose" next to "what the dominant
+   strategy would have been" at every single stage. */
+function totalUtility(d){
+  return Object.values(d||{}).reduce((s,v)=> s + (typeof v==='number'?v:0), 0);
+}
+
+function analyzeMatrixDominance(mx){
+  const totalW = mx.cols.reduce((s,c)=>s+c.w,0) || 1;
+  const rows = mx.rows.map(r=>{
+    const byCol = mx.cols.map(c=>({col:c.key, u: totalUtility(mx.payoff[r.key][c.key])}));
+    const ev = byCol.reduce((s,c,i)=> s + mx.cols[i].w*c.u, 0) / totalW;
+    return {key:r.key, label:r.label, ev, byCol};
+  });
+  let dominant=null;
+  for(const cand of rows){
+    let dominatesAll=true;
+    for(const other of rows){
+      if(other.key===cand.key) continue;
+      let allGE=true, atLeastOneStrict=false;
+      for(let ci=0; ci<mx.cols.length; ci++){
+        const a=cand.byCol[ci].u, b=other.byCol[ci].u;
+        if(a<b){ allGE=false; break; }
+        if(a>b) atLeastOneStrict=true;
+      }
+      if(!allGE || !atLeastOneStrict){ dominatesAll=false; break; }
+    }
+    if(dominatesAll){ dominant=cand; break; }
+  }
+  const best = rows.reduce((a,b)=> b.ev>a.ev?b:a, rows[0]);
+  return {rows, dominant, best, type: dominant?'dominant':'expected-value'};
+}
+
+/* Plain choices don't come with an explicit payoff matrix, so we estimate
+   each option's expected value with repeated dry-run trials: swap the
+   global `state` for a disposable clone, invoke the option's real apply()
+   logic against it, record the resulting deltas, then restore the real
+   state untouched. Averaging trials smooths out any internal randomness
+   (e.g. a 50/50 "ask them out" outcome) into a genuine expected value. */
+function analyzeChoiceDominance(built, trials){
+  trials = trials || 60;
+  const backup = state;
+  const sums = built.choices.map(()=>0);
+  for(let t=0;t<trials;t++){
+    built.choices.forEach((c,i)=>{
+      const clone = {
+        name:backup.name, sex:backup.sex, age:backup.age,
+        stats:{...backup.stats}, flags:{...backup.flags}, log:[], stamps:[],
+      };
+      state = clone;
+      try{ const d = c.apply(); sums[i] += totalUtility(d); }
+      catch(e){ /* ignore a malformed dry-run branch */ }
+      finally{ state = backup; }
+    });
+  }
+  const rows = built.choices.map((c,i)=>({label:c.label, ev: sums[i]/trials}));
+  const best = rows.reduce((a,b)=> b.ev>a.ev?b:a, rows[0]);
+  return {rows, dominant:null, best, type:'expected-value'};
+}
+function fmt1(n){ return Math.round(n*10)/10; }
+function applyDeltas(d){
+  const applied={};
+  for(const k in d){ 
+    const before=state.stats[k];
+    state.stats[k]=clamp(Math.round(state.stats[k]+d[k]));
+    applied[k]=state.stats[k]-before;
+  }
+  return applied;
+}
+
+/* ---------- pronouns ---------- */
+function pn(){
+  return state.sex==='Male'?{s:'he',o:'him',p:'his'}:{s:'she',o:'her',p:'her'};
+}
+
+/* ================= MILESTONES ================= */
+const M=[];
+M.push({age:0, build:s=>({
+  title:`Born in ${s.place}, ${s.country}`,
+  narr:`${s.name} enters the world &mdash; a ${s.tier.toLowerCase()} household, ${s.complexion.label} complexion, ${s.sex.toLowerCase()} at birth. None of this was chosen. Everything from here on, increasingly, will be.`,
+  auto:true,
+})});
+
+M.push({age:5, build:s=>({
+  title:'The First Choice',
+  narr:`At the playground, another child snatches ${s.name}'s toy. This is the first moment ${pn().s} can really choose how to respond &mdash; the beginning of agency.`,
+  choices:[
+    {label:'Share it and suggest playing together', sub:'+relationships, +happiness, -assertiveness', apply:()=>applyDeltas({family:4, happiness:5, love:2})},
+    {label:'Grab it back firmly', sub:'+confidence, -friendships', apply:()=>applyDeltas({happiness:2, family:-4, career:2})},
+    {label:'Cry and get an adult', sub:'+safety now, -independence', apply:()=>applyDeltas({family:2, happiness:-2, education:1})},
+  ]
+})});
+
+M.push({age:7, build:s=>({
+  title:'A Question of Effort',
+  narr:`School has started in earnest. Report cards are coming home. How does ${s.name} approach it?`,
+  choices:[
+    {label:'Study hard, chase every gold star', sub:'+education, -happiness, -friend time', apply:()=>applyDeltas({education:8, happiness:-3, family:1})},
+    {label:'Play first, homework second', sub:'+happiness, +social, -education', apply:()=>applyDeltas({happiness:6, education:-4, family:3})},
+    {label:'Find a workable balance', sub:'modest gains everywhere', apply:()=>applyDeltas({education:3, happiness:2})},
+  ]
+})});
+
+M.push({age:9, build:s=>({
+  title:'A Hobby Takes Root',
+  narr:`Kids start sorting into tribes &mdash; the athletes, the artists, the tinkerers, the readers. What pulls at ${s.name}?`,
+  choices:[
+    {label:'Team sports', sub:'+health, +network, -education', apply:()=>applyDeltas({health:8, family:2, education:-2})},
+    {label:'Art and music', sub:'+happiness, +faith/spirit, -wealth (lessons)', apply:()=>applyDeltas({happiness:6, faith:3, wealth:-3})},
+    {label:'Computers and games', sub:'+education, -health, +future career seed', apply:()=>applyDeltas({education:6, health:-4, career:2})},
+    {label:'Books, alone time', sub:'+education, -network', apply:()=>applyDeltas({education:7, family:-2})},
+  ]
+})});
+
+M.push({age:11, build:s=>{
+  const shock = weightedPick([['bad',35],['good',25],['flat',40]]);
+  let narr, deltas;
+  if(shock==='bad'){ narr=`A parent loses their job. Dinner table conversations get quieter and tighter.`; deltas={wealth:-14, happiness:-5}; }
+  else if(shock==='good'){ narr=`A parent gets a promotion. There's a little more breathing room at home this year.`; deltas={wealth:12, happiness:4}; }
+  else { narr=`Family life hums along, unremarkable and stable.`; deltas={}; }
+  return {title:'Family Weather', narr, auto:true, autoApply:deltas};
+}});
+
+M.push({age:13, build:s=>({
+  title:'Questions of Faith',
+  narr:`${s.name} starts noticing that not everyone believes the same things ${pn().p} family does, and starts to wonder what ${pn().s} actually thinks.`,
+  choices:[
+    {label:'Follow the family tradition closely', sub:'+family bond, +faith, -independent thought', apply:()=>applyDeltas({family:6, faith:8, happiness:1})},
+    {label:'Explore, question, and pick and choose', sub:'+education, mixed faith, some friction', apply:()=>applyDeltas({education:3, faith:0, family:-2})},
+    {label:'Step away from organized faith', sub:'+independence, -family harmony, faith stat drops', apply:()=>applyDeltas({happiness:2, faith:-15, family:-5})},
+  ]
+})});
+
+M.push({age:14, build:s=>({
+  title:'Everyone\'s Online',
+  narr:`${s.name} turns 14 &mdash; old enough, by most platform rules, to open a social media account. Friends are already posting everything.`,
+  choices:[
+    {label:'Join and post freely', sub:'+social reach, real risk of comparison/bullying', apply:()=>{
+      const bad = Math.random()<0.3;
+      const d=applyDeltas({happiness: bad?-10:6, family: bad?-3:2});
+      if(bad) addLog(`${s.age}: A cruel comment thread hit harder than expected.`);
+      return d;
+    }},
+    {label:'Join, but keep it curated and private', sub:'+some connection, low risk', apply:()=>applyDeltas({happiness:3, family:1})},
+    {label:'Stay off it entirely', sub:'+focus, +family time, -peer belonging', apply:()=>applyDeltas({education:3, happiness:-2, family:2})},
+  ]
+})});
+
+M.push({age:15, build:s=>({
+  title:'A First Crush',
+  narr:`Someone in ${s.name}'s year makes ${pn().p} stomach do something new. Parents are watching how this is handled.`,
+  choices:[
+    {label:'Go for it, ask them out', sub:'+love, real chance of heartbreak', apply:()=>{
+      const works=Math.random()<0.5;
+      const d=applyDeltas({love: works?12:-8, happiness: works?6:-6});
+      addLog(works?`${s.age}: First relationship began, nervous and thrilling.`:`${s.age}: Rejected. It stung for a week.`);
+      return d;
+    }},
+    {label:'Focus on grades instead', sub:'+education, -love experience', apply:()=>applyDeltas({education:5, love:-2})},
+    {label:'Stay friendly, keep it casual', sub:'small gains, low risk', apply:()=>applyDeltas({happiness:2, love:2})},
+  ]
+})});
+
+M.push({age:16, build:s=>({
+  title:'Behind the Wheel',
+  narr:`Sixteen, and the law says ${s.name} can now legally drive. A license means independence &mdash; and expense.`,
+  choices:[
+    {label:'Get the license and a used car', sub:'-wealth (car+insurance), +independence, +happiness', apply:()=>applyDeltas({wealth:-10, happiness:5, family:2})},
+    {label:'Skip it, rely on transit / rides', sub:'saves money, less freedom', apply:()=>applyDeltas({wealth:4, happiness:-2})},
+  ]
+})});
+
+M.push({age:16, build:s=>({
+  title:'First Paycheck or First Priority?',
+  narr:`A part-time job is available &mdash; retail, a few evenings a week. It pays, but it eats into study and rest time.`,
+  choices:[
+    {label:'Take the job', sub:'+wealth, -education, -happiness slightly', apply:()=>applyDeltas({wealth:10, education:-3, happiness:-2})},
+    {label:'Skip it, focus on school', sub:'+education, no income', apply:()=>applyDeltas({education:5})},
+    {label:'Unpaid internship for experience', sub:'+network/career seed, no income', apply:()=>applyDeltas({career:5, wealth:-2, education:2})},
+  ]
+})});
+
+M.push({age:18, build:s=>({
+  title:'The Fork in the Road',
+  narr:`Graduation. The single decision that will shape ${s.name}'s finances and options for the next decade sits on the table right now.`,
+  choices:[
+    {label:'Elite private university (loans)', sub:'++education/network, --wealth (debt), delays income', apply:()=>{state.flags.college='elite'; return applyDeltas({education:22, wealth:-25, family:0});}},
+    {label:'Public state university', sub:'+education/network, -wealth (moderate loans)', apply:()=>{state.flags.college='state'; return applyDeltas({education:15, wealth:-10});}},
+    {label:'Trade / vocational school', sub:'+career-ready skill, modest education, income sooner', apply:()=>{state.flags.college='trade'; return applyDeltas({education:8, career:8, wealth:-3});}},
+    {label:'Skip college, start working now', sub:'+wealth+career now, caps long-run ceiling', apply:()=>{state.flags.college='none'; return applyDeltas({wealth:10, career:6, education:-2});}},
+    {label:'Gap year abroad first', sub:'+happiness/network/geography, delays everything', apply:()=>{state.flags.college='gap'; return applyDeltas({happiness:10, family:3, wealth:-8});}},
+  ]
+})});
+
+M.push({age:20, build:s=>{
+  if(s.flags.college==='none') return null;
+  return {title:'How These Years Get Spent', narr:`Mid-way through ${s.flags.college==='gap'?'the working-and-studying years':'school'}, ${s.name} has to decide where the energy goes.`,
+  choices:[
+    {label:'Chase the social scene and network hard', sub:'+network/happiness, -education', apply:()=>applyDeltas({family:6, happiness:5, education:-4})},
+    {label:'Bury into academics', sub:'+education/career, -happiness', apply:()=>applyDeltas({education:9, career:4, happiness:-4})},
+    {label:'Work part-time to cut future debt', sub:'+wealth, -education/happiness a bit', apply:()=>applyDeltas({wealth:10, education:-2, happiness:-2})},
+  ]};
+}});
+
+M.push({age:22, isMatrix:true, build:s=>{
+  const empGenerousP = clamp01(0.40 + s.stats.education*0.003 + s.stats.career*0.003)
+  return {
+    title:'The Job Offer',
+    narr:`An offer has landed: a real salary, a real role. Before ${s.name} signs, there's room to negotiate &mdash; but push too hard and the employer might harden instead of bend. This is a classic negotiation game: your move meets a hidden disposition on their side.`,
+    note:'Game theory lens: neither side knows the other\'s true position. The employer\'s generosity is hidden and weighted by how strong your resume already looks &mdash; your leverage isn\'t just what you say, it\'s what you\'ve built up to this point.',
+    matrix:{
+      rows:[
+        {key:'aggr', label:'Negotiate hard'},
+        {key:'mod', label:'Counter moderately'},
+        {key:'pass', label:'Accept as offered'},
+      ],
+      cols:[{key:'gen', label:'Generous', w:empGenerousP}, {key:'sti', label:'Stingy', w:1-empGenerousP}],
+      payoff:{
+        aggr:{ gen:{wealth:20, career:10, family:5, text:'They respected the ask and matched it without blinking.'},
+               sti:{wealth:0, career:-6, family:-10, text:'They quietly resented the pressure; the offer barely moved and the warmth cooled.'} },
+        mod:{ gen:{wealth:13, career:8, family:4, text:'A fair, professional back-and-forth landed a solid bump.'},
+              sti:{wealth:5, career:2, family:0, text:'A small increase, no hard feelings either way.'} },
+        pass:{ gen:{wealth:8, career:1, family:2, text:'They threw in a bit more unprompted &mdash; but you\'ll never know how much more was on the table.'},
+               sti:{wealth:2, career:0, family:0, text:'Standard offer, signed without friction.'} },
+      }
+    }
+  };
+}});
+
+M.push({age:25, build:s=>({
+  title:'Who Shares the Years Ahead',
+  narr:`${s.name} has met a few people worth taking seriously. It's time to decide what kind of partnership, if any, ${pn().s} wants to build a life around.`,
+  choices:[
+    {label:'A career-driven partner', sub:'+wealth/career synergy, -family time later', apply:()=>{state.flags.partner=true; state.flags.partnerType='career'; return applyDeltas({love:10, wealth:4, family:-2});}},
+    {label:'A family-oriented partner', sub:'+family/happiness, -career pace', apply:()=>{state.flags.partner=true; state.flags.partnerType='family'; return applyDeltas({love:12, family:10, career:-2});}},
+    {label:'A free-spirited, adventurous partner', sub:'+happiness/geography, -stability', apply:()=>{state.flags.partner=true; state.flags.partnerType='free'; return applyDeltas({love:10, happiness:8, wealth:-3});}},
+    {label:'Stay single, invest in yourself', sub:'+career/education, -love/family', apply:()=>{state.flags.partner=false; return applyDeltas({career:6, education:4, love:-5});}},
+  ]
+})});
+
+M.push({age:27, isMatrix:true, cond:s=>s.flags.partner, build:s=>{
+  const partnerCoopP = clamp01(0.45 + s.stats.love*0.003 + s.stats.family*0.003)
+  return {
+    title:'Whose Money Is It Now',
+    narr:`Bills, savings, a shared future &mdash; ${s.name} and ${pn().p} partner have to decide how honestly to pool resources. This is a small, private trust game, played out at kitchen tables everywhere.`,
+    note:'Game theory lens: this is a classic Prisoner\'s Dilemma. Mutual trust (both contribute) beats mutual suspicion (both hold back) &mdash; but holding back while your partner gives fully looks tempting in the short run, at real cost to trust.',
+    matrix:{
+      rows:[
+        {key:'full', label:'Contribute fully & transparently'},
+        {key:'fair', label:'Contribute your fair share'},
+        {key:'hold', label:'Quietly hold some back'},
+      ],
+      cols:[{key:'coop', label:'Partner Contributes', w:partnerCoopP}, {key:'def', label:'Partner Holds Back', w:1-partnerCoopP}],
+      payoff:{
+        full:{ coop:{wealth:15, love:15, text:'Trust deepens. You\'re building something together, and it shows.'},
+               def:{wealth:-10, love:-15, text:'You gave everything and got guardedness back. It stings.'} },
+        fair:{ coop:{wealth:8, love:8, text:'A balanced, unremarkable partnership &mdash; which is its own quiet success.'},
+               def:{wealth:0, love:-5, text:'A slight imbalance is noticed, filed away, not forgotten.'} },
+        hold:{ coop:{wealth:10, love:-10, text:'You came out ahead financially, but something cracked in the trust.'},
+               def:{wealth:-5, love:-5, text:'Mutual defection &mdash; the classic trap. Both of you end up worse off than if you\'d simply trusted each other.'} },
+      }
+    }
+  };
+}});
+
+M.push({age:30, build:s=>({
+  title:'Demography of a Life',
+  narr:`${s.name} is at the age where the question of children stops being abstract. What ${pn().s} decides here reshapes time, money, and identity for decades.`,
+  choices:[
+    {label:'Have a child now', sub:'-wealth, +family, -career pace, +happiness (mostly)', apply:()=>{state.flags.kids+=1; return applyDeltas({wealth:-15, family:15, career:-4, happiness:6});}},
+    {label:'Wait a few years', sub:'career/wealth first, decide later', apply:()=>applyDeltas({career:4, wealth:3})},
+    {label:'Adopt', sub:'+family, -wealth, +reputation/faith', apply:()=>{state.flags.kids+=1; return applyDeltas({wealth:-10, family:14, faith:3});}},
+    {label:'Choose not to have children', sub:'+career/wealth trajectory, different kind of family life', apply:()=>applyDeltas({career:6, wealth:5, happiness:2})},
+  ]
+})});
+
+M.push({age:32, build:s=>({
+  title:'Four Walls',
+  narr:`Housing decisions compound for decades. Buy, and you're anchored with debt but building equity. Rent, and you stay light on your feet.`,
+  choices:[
+    {label:'Buy a house', sub:'-wealth now, +stability, long-run equity', apply:()=>{state.flags.house=true; return applyDeltas({wealth:-15, family:6, happiness:4});}},
+    {label:'Keep renting', sub:'+flexibility, no equity built', apply:()=>applyDeltas({happiness:2, wealth:2})},
+    {label:'Move in with / stay near family', sub:'+wealth saved, -independence', apply:()=>applyDeltas({wealth:12, family:5, happiness:-3})},
+  ]
+})});
+
+M.push({age:35, isMatrix:true, build:s=>{
+  const market = weightedPick([['boom',25],['flat',50],['bust',25]]);
+  return {
+    title:'Betting on the Future',
+    narr:`There's real savings now, and a choice about where it goes. Markets don't care about intentions &mdash; this is a game against uncertainty itself, not another person.`,
+    note:'Game theory lens: this is a decision under risk, not against an opponent. Expected value favors diversification, but real people are also playing against their own tolerance for regret.',
+    matrix:{
+      rows:[
+        {key:'agg', label:'Aggressive: stocks & crypto'},
+        {key:'bal', label:'Balanced: index funds'},
+        {key:'con', label:'Conservative: bonds & savings'},
+        {key:'re', label:'Real estate / rental property'},
+      ],
+      cols:[{key:'boom',label:'Market Boom', w: market==='boom'?1:0.25}, {key:'bust',label:'Market Bust', w: market==='bust'?1:0.25}],
+      forcedCol: market==='flat' ? null : market,
+      payoff:{
+        agg:{ boom:{wealth:35, happiness:4, text:'The risk paid off spectacularly.'}, bust:{wealth:-25, happiness:-10, text:'A brutal drawdown. Lesson learned the expensive way.'} },
+        bal:{ boom:{wealth:18, happiness:2, text:'Steady, unspectacular gains.'}, bust:{wealth:-8, happiness:-2, text:'Dipped, but nothing that broke the plan.'} },
+        con:{ boom:{wealth:6, happiness:0, text:'Safe, and it shows &mdash; you missed the upside.'}, bust:{wealth:2, happiness:3, text:'Boring and, this year, exactly right.'} },
+        re:{ boom:{wealth:22, happiness:3, family:2, text:'Property values climbed nicely, and it feels tangible.'}, bust:{wealth:-14, happiness:-4, text:'Illiquid and underwater &mdash; hard to sell your way out.'} },
+      }
+    }
+  };
+}});
+
+M.push({age:38, isMatrix:true, build:s=>{
+  const colleagueCoopP = clamp01(0.4 + s.stats.family*0.004)
+  return {
+    title:'The Promotion',
+    narr:`One senior seat is opening up, and a colleague ${s.name} respects wants it too. Push hard, or play it collaboratively?`,
+    note:'Game theory lens: a cooperate/compete dilemma similar to a Stag Hunt. Mutual collaboration produces the best combined outcome, but if you\'re certain the other will compete, competing back protects you from being the only one who loses ground.',
+    matrix:{
+      rows:[
+        {key:'comp', label:'Compete hard for it'},
+        {key:'collab', label:'Collaborate & mentor'},
+        {key:'neutral', label:'Stay neutral, wait it out'},
+      ],
+      cols:[{key:'coop', label:'They Collaborate', w:colleagueCoopP}, {key:'def', label:'They Compete', w:1-colleagueCoopP}],
+      payoff:{
+        comp:{ coop:{career:20, family:-5, text:'You win the seat; some read it as ruthless.'}, def:{career:5, happiness:-15, family:-10, text:'A cutthroat clash. You edge ahead but burn real bridges.'} },
+        collab:{ coop:{career:12, happiness:10, family:15, text:'Mutual cooperation &mdash; the team thrives and so do both careers, just slower.'}, def:{career:-5, family:10, text:'You lost ground but earned quiet respect for your integrity.'} },
+        neutral:{ coop:{career:5, happiness:5, text:'Quiet, steady progress while others jostled.'}, def:{career:-8, text:'Passed over while someone louder took the seat.'} },
+      }
+    }
+  };
+}});
+
+M.push({age:42, build:s=>({
+  title:'The Map Opens Up',
+  narr:`An opportunity means relocating &mdash; a different city, maybe a different country entirely. Geography is never just geography.`,
+  choices:[
+    {label:'Relocate abroad for the opportunity', sub:'+career/wealth/network, -family closeness', apply:()=>applyDeltas({career:12, wealth:8, family:-8, happiness:2})},
+    {label:'Stay close to family', sub:'+family, career plateaus a bit', apply:()=>applyDeltas({family:10, career:-3})},
+    {label:'Move somewhere quieter for the kids/lifestyle', sub:'cond: benefits if has kids', apply:()=>applyDeltas({happiness:8, family:6, career:-4})},
+  ]
+})});
+
+M.push({age:45, build:s=>({
+  title:'The Body Keeps Score',
+  narr:`Midlife. The choices ${s.name} makes about health now are the ones that decide how the next forty years actually feel.`,
+  choices:[
+    {label:'Commit to fitness & regular checkups', sub:'+long-run health, -time', apply:()=>applyDeltas({health:14, happiness:2, wealth:-2})},
+    {label:'Keep hustling, health can wait', sub:'+career/wealth, -health', apply:()=>applyDeltas({career:6, wealth:6, health:-14})},
+    {label:'Moderate balance', sub:'modest gains everywhere', apply:()=>applyDeltas({health:5, career:2})},
+  ]
+})});
+
+M.push({age:48, build:s=>({
+  title:'Caring for Those Who Cared',
+  narr:`${s.name}'s own parents are aging now, and need more than a phone call.`,
+  choices:[
+    {label:'Take on primary caregiving', sub:'-wealth/career, +family bond, +faith', apply:()=>applyDeltas({wealth:-8, career:-5, family:14, faith:3})},
+    {label:'Provide financial support only', sub:'-wealth, career unaffected', apply:()=>applyDeltas({wealth:-10, family:5})},
+    {label:'Limited involvement, lean on siblings/care services', sub:'career protected, family strain', apply:()=>applyDeltas({career:2, family:-8, happiness:-2})},
+  ]
+})});
+
+M.push({age:52, build:s=>({
+  title:'Midlife Reckoning of the Spirit',
+  narr:`With more of life behind than ahead, questions of meaning resurface differently than they did at 13.`,
+  choices:[
+    {label:'Deepen involvement in faith community', sub:'+faith/network/happiness', apply:()=>applyDeltas({faith:12, family:4, happiness:5})},
+    {label:'Stay roughly where you\'ve always been', sub:'no major change', apply:()=>applyDeltas({faith:1})},
+    {label:'Let go of it fully, find meaning elsewhere', sub:'+independence, faith drops, sometimes +happiness', apply:()=>applyDeltas({faith:-15, happiness:4, education:2})},
+  ]
+})});
+
+M.push({age:55, cond:s=>s.flags.kids>0, build:s=>({
+  title:'Paying It Forward',
+  narr:`The kids are old enough now to think about their own higher education. How much does ${s.name} carry for them?`,
+  choices:[
+    {label:'Fund it fully', sub:'--wealth, ++family bond', apply:()=>applyDeltas({wealth:-20, family:15})},
+    {label:'Fund it partially', sub:'-wealth, +family', apply:()=>applyDeltas({wealth:-10, family:8})},
+    {label:'Let them find their own way', sub:'wealth protected, family more distant', apply:()=>applyDeltas({wealth:5, family:-6, career:2})},
+  ]
+})});
+
+M.push({age:60, build:s=>({
+  title:'The Retirement Question',
+  narr:`Sixty now. The math of remaining working years versus remaining healthy years starts to matter more than any spreadsheet admits.`,
+  choices:[
+    {label:'Retire early, live modestly', sub:'+happiness/health, -wealth trajectory', apply:()=>applyDeltas({happiness:12, health:6, wealth:-6})},
+    {label:'Keep working, maximize savings', sub:'+wealth, -health/happiness', apply:()=>applyDeltas({wealth:14, health:-6, happiness:-4})},
+    {label:'Semi-retire, consult or chase a passion project', sub:'balanced outcome', apply:()=>applyDeltas({happiness:8, wealth:4, health:2})},
+  ]
+})});
+
+M.push({age:65, build:s=>({
+  title:'What Gets Left Behind',
+  narr:`${s.name} starts thinking seriously about legacy &mdash; not out of morbidity, but out of care for what outlives ${pn().o}.`,
+  choices:[
+    {label:'Leave wealth to family', sub:'+family bond, personal spending stays modest', apply:()=>applyDeltas({family:10, happiness:3})},
+    {label:'Donate significantly to causes you believe in', sub:'+faith/happiness/reputation, -wealth', apply:()=>applyDeltas({wealth:-10, faith:8, happiness:8})},
+    {label:'Spend it enjoying the years you have left', sub:'+happiness/health, -wealth left behind', apply:()=>applyDeltas({happiness:12, health:4, wealth:-12})},
+  ]
+})});
+
+M.push({age:70, cond:s=>s.flags.kids>0, build:s=>({
+  title:'Grandchildren',
+  narr:`There are small hands to hold now, if ${s.name} chooses to be present for them.`,
+  choices:[
+    {label:'Be deeply, actively involved', sub:'+happiness/family', apply:()=>applyDeltas({happiness:12, family:10})},
+    {label:'Stay warm but at a distance', sub:'modest happiness gain', apply:()=>applyDeltas({happiness:4})},
+  ]
+})});
+
+M.push({age:70, cond:s=>s.flags.kids===0, build:s=>({
+  title:'A Different Kind of Legacy',
+  narr:`Without children, ${s.name}'s legacy takes other shapes &mdash; work, ideas, people mentored, communities built.`,
+  choices:[
+    {label:'Mentor younger people intensively', sub:'+happiness/faith/reputation', apply:()=>applyDeltas({happiness:10, faith:4, family:6})},
+    {label:'Focus inward, enjoy a quiet life', sub:'+health/happiness', apply:()=>applyDeltas({health:5, happiness:8})},
+  ]
+})});
+
+M.push({age:75, build:s=>({
+  title:'A Harder Season',
+  narr:`Health takes a real hit this year &mdash; the kind of thing that makes ${s.name} confront mortality directly for the first time.`,
+  choices:[
+    {label:'Fight it hard, pursue every treatment', sub:'-wealth, chance of +health', apply:()=>{
+      const works=Math.random()<0.55;
+      const d=applyDeltas({wealth:-15, health: works?12:-4});
+      addLog(works?`${s.age}: The treatment worked better than hoped.`:`${s.age}: The treatment helped less than hoped for the cost it took.`);
+      return d;
+    }},
+    {label:'Accept it, prioritize comfort and peace', sub:'+happiness/faith, health as-is', apply:()=>applyDeltas({happiness:10, faith:6})},
+  ]
+})});
+
+/* ---------- elder loop (post-scripted) ---------- */
+const ELDER_LINES=[
+  s=>`Another quiet year passes. ${s.name} tends a small garden and calls old friends.`,
+  s=>`${s.name} writes letters to family, some read at dinner tables ${pn().s} will never see.`,
+  s=>`A long walk, a slower pace, a life mostly looked back on now rather than forward.`,
+  s=>`Old photographs come out again. So many rooms this life has passed through.`,
+  s=>`${s.name} tells stories younger relatives only half-believe are true.`,
+];
+
+/* ---------- mortality ---------- */
+function mortalityRoll(age){
+  if(age<45) return false;
+  let base = age<60 ? 0.008 : 0.012 + (age-60)*0.014;
+  const healthFactor = (100-state.stats.health)/100 * 0.6;
+  const wealthPenalty = state.stats.wealth<15 ? 0.035 : 0;
+  let p = base + base*healthFactor + wealthPenalty;
+  p = Math.min(p, 0.55);
+  if(age>=100) p = 1;
+  return Math.random() < p;
+}
+
+/* ================= ENGINE ================= */
+function nextStep(){
+  state.pendingResult=null;
+  while(state.milestoneIndex < M.length){
+    const m = M[state.milestoneIndex];
+    state.milestoneIndex++;
+    if(m.cond && !m.cond(state)) continue;
+    const built = m.build(state);
+    if(!built) continue;
+    state.age = m.age;
+    state.currentMilestone = built;
+    if(mortalityRoll(state.age) && state.age>45){ endLife(); return; }
+    if(built.auto){
+      if(built.autoApply) applyDeltas(built.autoApply);
+      addLog(`${state.age}: ${stripHtml(built.narr)}`);
+      addStamp();
+    }
+    state.screen='game';
+    render();
+    return;
+  }
+  // elder loop
+  state.age += rand(2,4);
+  if(mortalityRoll(state.age)){ endLife(); return; }
+  const line = pick(ELDER_LINES)(state);
+  const d = applyDeltas({health:rand(-6,-1), happiness:rand(-2,3)});
+  addLog(`${state.age}: ${line}`);
+  addStamp();
+  state.currentMilestone = {title:'The Years Continue', narr:line, auto:true, elder:true};
+  state.screen='game';
+  render();
+}
+
+function stripHtml(s){ return s.replace(/<[^>]*>/g,''); }
+
+function makeChoice(idx){
+  const built = state.currentMilestone;
+  const choice = built.choices[idx];
+  const analysis = analyzeChoiceDominance(built);
+  const deltas = choice.apply();
+  addLog(`${state.age}: ${choice.label} &mdash; ${stripHtml(built.title)}.`);
+  addStamp();
+  const strategy = classifyStrategy(built.title, choice.label);
+  const yourRow = analysis.rows.find(r=>r.label===choice.label);
+  const dominantRow = analysis.dominant || analysis.best;
+  recordDecision({
+    age:state.age, milestone:stripHtml(built.title), choice:choice.label, strategy, deltas,
+    yourEv: fmt1(yourRow?yourRow.ev:totalUtility(deltas)), dominantChoice: dominantRow.label,
+    dominantEv: fmt1(dominantRow.ev), matched: dominantRow.label===choice.label, domType: analysis.type,
+  });
+  state.pendingResult = {text:`You chose: ${choice.label}.`, deltas};
+  render();
+}
+
+function resolveMatrix(rowKey){
+  const built = state.currentMilestone;
+  const mx = built.matrix;
+  const analysis = analyzeMatrixDominance(mx);
+  let colKey;
+  if(mx.forcedCol){ colKey = mx.forcedCol==='boom' ? 'boom' : (mx.forcedCol==='bust' ? 'bust' : mx.cols[0].key); }
+  else { colKey = weightedPick(mx.cols.map(c=>[c.key,c.w])); }
+  const cell = mx.payoff[rowKey][colKey];
+  const {text, ...deltaVals} = cell;
+  const deltas = applyDeltas(deltaVals);
+  const rowLabel = mx.rows.find(r=>r.key===rowKey).label;
+  const colLabel = mx.cols.find(c=>c.key===colKey).label;
+  addLog(`${state.age}: ${rowLabel} &rarr; (${colLabel}) ${text}`);
+  addStamp();
+  const strategy = classifyStrategy(built.title, rowLabel);
+  const yourRow = analysis.rows.find(r=>r.key===rowKey);
+  const dominantRow = analysis.dominant || analysis.best;
+  recordDecision({
+    age:state.age, milestone:stripHtml(built.title), choice:rowLabel, outcome:colLabel, strategy, deltas,
+    yourEv: fmt1(yourRow?yourRow.ev:0), dominantChoice: dominantRow.label,
+    dominantEv: fmt1(dominantRow.ev), matched: dominantRow.key===rowKey, domType: analysis.type,
+  });
+  state.pendingResult = {text:`${rowLabel} &rarr; ${text}`, deltas};
+  render();
+}
+
+function endLife(){
+  state.alive=false; state.screen='end';
+  render();
+}
+
+/* ================= GAME THEORY / STATS ANALYSIS ================= */
+/* Small hand-rolled stats module standing in for matplotlib/statsmodels,
+   which are Python libraries and can't run in a browser artifact. These
+   do the same descriptive-stats & simple-linear-regression job in JS. */
+const Stat = {
+  mean(a){ return a.reduce((s,v)=>s+v,0)/(a.length||1); },
+  std(a){ const m=Stat.mean(a); return Math.sqrt(Stat.mean(a.map(v=>(v-m)**2))); },
+  corr(x,y){
+    const mx=Stat.mean(x), my=Stat.mean(y);
+    let num=0, dx=0, dy=0;
+    for(let i=0;i<x.length;i++){ num+=(x[i]-mx)*(y[i]-my); dx+=(x[i]-mx)**2; dy+=(y[i]-my)**2; }
+    const denom=Math.sqrt(dx*dy);
+    return denom===0?0:num/denom;
+  },
+  linreg(x,y){ // simple OLS, same math statsmodels.OLS would give for one predictor
+    const n=x.length, mx=Stat.mean(x), my=Stat.mean(y);
+    let num=0, den=0;
+    for(let i=0;i<n;i++){ num+=(x[i]-mx)*(y[i]-my); den+=(x[i]-mx)**2; }
+    const slope= den===0?0:num/den;
+    const intercept= my - slope*mx;
+    return {slope, intercept};
+  },
+  percentileRank(value, arr){
+    const below = arr.filter(v=>v<value).length;
+    return Math.round(100*below/arr.length);
+  }
+};
+
+/* Headless re-simulation: same milestone deck, same starting demographics
+   & birth stats, but random decisions at every fork. Running this many
+   times generates a distribution of "alternate lives" so we can show how
+   much of the final outcome is variance vs. the actual choices made. */
+function simulateHeadlessLife(){
+  const backup = state;
+  const sim = {
+    name:backup.name, sex:backup.sex, complexion:backup.complexion, tier:backup.tier,
+    country:backup.country, place:backup.place, hairColor:backup.hairColor,
+    age:0, alive:true, screen:'game',
+    stats:{...backup.initialSnapshot.stats},
+    flags:{college:null, partner:false, married:false, kids:0, house:false, faithPath:null, job:null},
+    log:[], stamps:[], milestoneIndex:0, decisions:[], history:[],
+  };
+  state = sim;
+  try{
+    let guard=0;
+    while(state.milestoneIndex < M.length && guard<200){
+      guard++;
+      const m = M[state.milestoneIndex]; state.milestoneIndex++;
+      if(m.cond && !m.cond(state)) continue;
+      const built = m.build(state);
+      if(!built) continue;
+      state.age = m.age;
+      if(state.age>45 && mortalityRoll(state.age)) break;
+      if(built.auto){ if(built.autoApply) applyDeltas(built.autoApply); continue; }
+      if(built.isMatrix || built.matrix){
+        const rowKey = pick(built.matrix.rows.map(r=>r.key));
+        let colKey;
+        if(built.matrix.forcedCol){ colKey = built.matrix.forcedCol; }
+        else colKey = weightedPick(built.matrix.cols.map(c=>[c.key,c.w]));
+        const cell = built.matrix.payoff[rowKey][colKey];
+        const {text, ...deltaVals} = cell;
+        applyDeltas(deltaVals);
+      } else if(built.choices){
+        const choice = pick(built.choices);
+        choice.apply();
+      }
+    }
+    let extra=0;
+    while(extra<12){
+      state.age += rand(2,4);
+      if(mortalityRoll(state.age)) break;
+      applyDeltas({health:rand(-6,-1), happiness:rand(-2,3)});
+      extra++;
+    }
+  } catch(e){ /* a malformed random branch shouldn't crash the report */ }
+  const result = {stats:{...state.stats}, age:state.age};
+  state = backup;
+  return result;
+}
+
+function runMonteCarlo(n){
+  const sims=[];
+  for(let i=0;i<n;i++) sims.push(simulateHeadlessLife());
+  return sims;
+}
+
+function verdictFor(pct){
+  if(pct>=65) return {label:'Collaborator', color:'#3d5c40', bg:'var(--sage)',
+    blurb:'Across the moments that looked like small trust games, this life leaned toward cooperation more often than not &mdash; sharing, contributing fully, mentoring rather than competing. It cost some short-run leverage but built more durable relationships.'};
+  if(pct<=35) return {label:'Defector', color:'#8a3a26', bg:'var(--rust)',
+    blurb:'When the moment came to trust or hedge, this life leaned toward protecting its own position &mdash; negotiating hard, holding resources back, competing rather than collaborating. It captured more upside in single rounds, at some cost to long-run trust.'};
+  return {label:'Conditional Strategist', color:'#8a6a1f', bg:'var(--gold)',
+    blurb:'This life didn\'t commit to one pure strategy. It read each situation and mixed cooperation with self-interest &mdash; closer to tit-for-tat than to a fixed disposition. In repeated games, that\'s often the more robust approach.'};
+}
+
+function buildReportModel(){
+  const decisions = state.decisions;
+  const counts = {collaborator:0, defector:0, balanced:0, neutral:0};
+  decisions.forEach(d=>counts[d.strategy]++);
+  const scored = counts.collaborator + counts.defector; // balanced/neutral excluded from the pure ratio
+  const coopPct = scored===0 ? 50 : Math.round(100*counts.collaborator/scored);
+  const verdict = verdictFor(coopPct);
+
+  const matchCount = decisions.filter(d=>d.matched).length;
+  const matchPct = decisions.length ? Math.round(100*matchCount/decisions.length) : 0;
+
+  const ages = state.history.map(h=>h.age);
+  const keys=['wealth','health','happiness','education','career','love','family','faith'];
+  const series={}; keys.forEach(k=>series[k]=state.history.map(h=>h.stats[k]));
+
+  const regressions={};
+  ['happiness','wealth','career'].forEach(k=>{ regressions[k]=Stat.linreg(ages, series[k]); });
+
+  const sims = runMonteCarlo(150);
+  const finalKeys=['wealth','love','career','happiness','faith','health'];
+  const simDist={};
+  finalKeys.forEach(k=>{ simDist[k]=sims.map(s=>s.stats[k]); });
+  const variance={};
+  finalKeys.forEach(k=>{
+    const arr=simDist[k];
+    variance[k]={
+      mean: Stat.mean(arr), std: Stat.std(arr),
+      actual: state.stats[k],
+      pct: Stat.percentileRank(state.stats[k], arr),
+    };
+  });
+
+  return {decisions, counts, coopPct, verdict, matchCount, matchPct, ages, series, regressions, variance, keys, finalKeys};
+}
+
+function reportHtml(model){
+  const {decisions, counts, coopPct, verdict, variance, regressions} = model;
+  const treeNodes = decisions.map(d=>`
+    <div class="tree-node n-${d.strategy}">
+      <span class="tn-age">Age ${d.age}</span><span class="tn-title">${d.milestone}</span>
+      <span class="tag ${d.matched?'tag-collaborator':'tag-defector'}" style="margin-left:6px;">${d.matched?'&#10003; matched dominant':'&#10007; diverged'}</span>
+      <div class="tn-choice">${d.choice}${d.outcome?` &rarr; <i>${d.outcome}</i>`:''} <span class="tag tag-${d.strategy}">${d.strategy}</span></div>
+    </div>`).join('');
+
+  const ledgerRows = decisions.map(d=>{
+    const deltaTxt = Object.entries(d.deltas||{}).filter(([k,v])=>v!==0).map(([k,v])=>`${k} ${fmtSigned(v)}`).join(', ')||'&mdash;';
+    const matchTxt = d.matched ? '<span class="tag tag-collaborator">&#10003; match</span>' : '<span class="tag tag-defector">&#10007; diverged</span>';
+    return `<tr>
+      <td>${d.age}</td><td>${d.milestone}</td>
+      <td>${d.choice}<div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-dim);">EV ${d.yourEv}</div></td>
+      <td>${d.dominantChoice}<div style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-dim);">EV ${d.dominantEv}${d.domType==='dominant'?' &middot; strict':''}</div></td>
+      <td>${matchTxt}</td>
+      <td><span class="tag tag-${d.strategy}">${d.strategy}</span></td>
+      <td>${deltaTxt}</td>
+    </tr>`;
+  }).join('');
+
+  const varCards = model.finalKeys.map(k=>{
+    const v=variance[k];
+    const diff = v.actual - v.mean;
+    return `<div class="var-card">
+      <div class="vt">${k}</div>
+      <div class="vv">${v.actual} <span style="font-size:11px;color:${diff>=0?'#3d5c40':'#8a3a26'}">(${fmtSigned(fmt1(diff))} vs avg)</span></div>
+      <div class="vp">150 alternate lives: mean ${fmt1(v.mean)}, &sigma; ${fmt1(v.std)} &middot; you landed in the ${v.pct}th percentile</div>
+    </div>`;
+  }).join('');
+
+  const regHtml = ['happiness','wealth','career'].map(k=>{
+    const r=regressions[k];
+    const dir = r.slope>0.05?'rose':(r.slope<-0.05?'declined':'stayed roughly flat');
+    return `<p class="insight"><b>${k[0].toUpperCase()+k.slice(1)} trend:</b> ${dir} at about ${fmt1(Math.abs(r.slope*10))} points per decade of life (OLS fit, ${k} ~ age).</p>`;
+  }).join('');
+
+  return `
+  <div id="reportRoot">
+    <div class="rep-sub">Post-mortem analysis &middot; ${state.name} &middot; ${decisions.length} scored decisions</div>
+    <h2 class="rep-h1">Game Theory Report</h2>
+
+    <div class="verdict-card">
+      <div class="verdict-badge" style="background:${verdict.bg}">${coopPct}%</div>
+      <div class="verdict-text">
+        <h3>Verdict: ${verdict.label}</h3>
+        <p>${verdict.blurb}</p>
+        <p style="margin-top:6px;">Cooperative decisions: ${counts.collaborator} &middot; Defecting decisions: ${counts.defector} &middot; Balanced/hedged: ${counts.balanced} &middot; Uncategorized: ${counts.neutral}</p>
+        <p style="margin-top:6px;"><b>Strategic alignment:</b> matched the dominant / best expected-value option in ${model.matchCount} of ${decisions.length} decisions (${model.matchPct}%).</p>
+      </div>
+    </div>
+
+    <div class="rep-section">
+      <h4>Life Trajectory (matplotlib-style time series)</h4>
+      <div class="chart-box"><canvas id="chartTrajectory"></canvas></div>
+    </div>
+
+    <div class="rep-section">
+      <h4>Strategy Mix</h4>
+      <div class="chart-box" style="max-width:320px;margin:0 auto;"><canvas id="chartStrategy"></canvas></div>
+    </div>
+
+    <div class="rep-section">
+      <h4>Regression Insights</h4>
+      ${regHtml}
+      <p class="insight" style="color:var(--ink-dim);font-size:12px;">(Ordinary least squares against age, computed in-browser &mdash; a JS stand-in for statsmodels since Python libraries can't run client-side.)</p>
+    </div>
+
+    <div class="rep-section">
+      <h4>Variance vs. 150 Alternate Lives (Monte Carlo)</h4>
+      <p class="insight">Same starting hand &mdash; same birth stats, same country, same family tier &mdash; replayed 150 times with random decisions at every fork, to see how much of the outcome was the choices vs. the dice.</p>
+      <div class="chart-box"><canvas id="chartVariance"></canvas></div>
+      <div class="stat-var-grid">${varCards}</div>
+    </div>
+
+    <div class="rep-section">
+      <h4>Decision-by-Decision: Your EV vs. Dominant EV</h4>
+      <div class="chart-box"><canvas id="chartAlignment"></canvas></div>
+    </div>
+
+    <div class="rep-section">
+      <h4>Dominant Strategy Path (decision tree)</h4>
+      <p class="insight">Each fork in the road, colored by the strategic lean of the choice made there.</p>
+      <div class="tree">${treeNodes || '<p class="insight">No scored decisions were logged this life.</p>'}</div>
+    </div>
+
+    <div class="rep-section">
+      <h4>Full Decision Ledger &mdash; Your Choice vs. Dominant Strategy</h4>
+      <p class="insight">"Dominant strategy" is the option a purely rational expected-value player would pick at that exact moment &mdash; solved analytically for the three explicit payoff-matrix moments (negotiation, trust game, promotion), and estimated via repeated dry-run trials for every other choice. Where no single option beats all others regardless of what happens, the best expected-value option is used instead and marked accordingly.</p>
+      <table class="ledger"><tr><th>Age</th><th>Moment</th><th>Your Choice</th><th>Dominant Strategy</th><th>Match</th><th>Type</th><th>Effect</th></tr>${ledgerRows}</table>
+    </div>
+  </div>`;
+}
+
+let reportModel=null;
+function renderReportCharts(){
+  if(!reportModel) return;
+  if(!window.Chart){
+    ['chartTrajectory','chartStrategy','chartVariance','chartAlignment'].forEach(id=>{
+      const c = document.getElementById(id);
+      if(c && c.parentElement) c.parentElement.innerHTML =
+        '<p style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;color:#8a3a26;padding:10px;">Chart library failed to load from the CDN (offline, or blocked by a network/ad-blocker). The numbers below are still accurate &mdash; just not charted.</p>';
+    });
+    return;
+  }
+  const m = reportModel;
+  const paperText = '#241f1a';
+  const gridColor = 'rgba(36,31,26,.08)';
+  Chart.defaults.color = paperText;
+  Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
+
+  const c1 = document.getElementById('chartTrajectory');
+  if(c1) new Chart(c1, {
+    type:'line',
+    data:{ labels:m.ages,
+      datasets:['wealth','happiness','career','love'].map((k,i)=>({
+        label:k, data:m.series[k], borderColor:['#C9A24B','#6B8F71','#8b97b8','#B5563C'][i],
+        backgroundColor:'transparent', tension:0.3, pointRadius:2,
+      }))
+    },
+    options:{ responsive:true, scales:{ x:{grid:{color:gridColor}}, y:{grid:{color:gridColor}, min:0, max:100} } }
+  });
+
+  const c2 = document.getElementById('chartStrategy');
+  if(c2) new Chart(c2, {
+    type:'doughnut',
+    data:{ labels:['Collaborator','Defector','Balanced','Neutral'],
+      datasets:[{ data:[m.counts.collaborator,m.counts.defector,m.counts.balanced,m.counts.neutral],
+        backgroundColor:['#6B8F71','#B5563C','#C9A24B','#8b97b8'] }]
+    },
+    options:{ responsive:true, plugins:{legend:{position:'bottom'}} }
+  });
+
+  const c3 = document.getElementById('chartVariance');
+  if(c3) new Chart(c3, {
+    type:'bar',
+    data:{ labels:m.finalKeys,
+      datasets:[
+        { label:'150-life mean', data:m.finalKeys.map(k=>fmt1(m.variance[k].mean)), backgroundColor:'rgba(139,151,184,.5)' },
+        { label:'Your outcome', data:m.finalKeys.map(k=>m.variance[k].actual), backgroundColor:'rgba(201,162,75,.85)' },
+      ]
+    },
+    options:{ responsive:true, scales:{ y:{min:0,max:100,grid:{color:gridColor}}, x:{grid:{display:false}} } }
+  });
+
+  const c4 = document.getElementById('chartAlignment');
+  if(c4) new Chart(c4, {
+    type:'bar',
+    data:{ labels:m.decisions.map(d=>`${d.age}`),
+      datasets:[
+        { label:'Dominant/best EV', data:m.decisions.map(d=>d.dominantEv), backgroundColor:'rgba(139,151,184,.45)' },
+        { label:'Your EV', data:m.decisions.map(d=>d.yourEv), backgroundColor: m.decisions.map(d=>d.matched?'rgba(107,143,113,.85)':'rgba(181,86,60,.85)') },
+      ]
+    },
+    options:{ responsive:true, scales:{ x:{title:{display:true,text:'Age'},grid:{display:false}}, y:{grid:{color:gridColor}} },
+      plugins:{ tooltip:{ callbacks:{ afterTitle:(items)=> m.decisions[items[0].dataIndex].milestone } } } }
+  });
+}
+
+async function downloadReportPdf(){
+  const btn = document.getElementById('pdfBtn');
+  if(btn) btn.textContent = 'Rendering PDF...';
+  try{
+    const el = document.getElementById('reportRoot');
+    const canvas = await html2canvas(el, {backgroundColor:'#EDE8DC', scale:2});
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p','pt','a4');
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const imgHeightTotal = pageWidth * canvas.height / canvas.width;
+    const imgData = canvas.toDataURL('image/png');
+    let heightLeft = imgHeightTotal, position = 0;
+    pdf.addImage(imgData,'PNG',0,position,pageWidth,imgHeightTotal);
+    heightLeft -= pageHeight;
+    while(heightLeft > 0){
+      position = heightLeft - imgHeightTotal;
+      pdf.addPage();
+      pdf.addImage(imgData,'PNG',0,position,pageWidth,imgHeightTotal);
+      heightLeft -= pageHeight;
+    }
+    pdf.save(`${state.name.replace(/\s+/g,'_')}_Game_Theory_Report.pdf`);
+  } catch(e){
+    alert('PDF export failed to load (network/CDN issue). Try again in a moment.');
+  }
+  if(btn) btn.textContent = 'Download PDF';
+}
+
+function openReport(){
+  reportModel = buildReportModel();
+  state.screen='report';
+  render();
+}
+
+/* ================= RENDER ================= */
+function statColor(v){ return v>=66?'var(--sage)': v>=34?'var(--gold)':'var(--rust)'; }
+function statRow(key,label){
+  const v = state.stats[key];
+  return `<div class="stat-row"><div class="top"><span class="label">${label}</span><span class="val">${v}</span></div>
+  <div class="bar-track"><div class="bar-fill" style="width:${v}%;background:${statColor(v)}"></div></div></div>`;
+}
+
+function hairColorFor(){
+  if(state.age>=68) return '#d9d3c4';
+  if(state.age>=52) return '#9c978c';
+  return state.hairColor;
+}
+
+function avatarHtml(big){
+  const cls = big? 'big-avatar':'avatar';
+  const old = state.age>=50 ? ' old':'';
+  return `<div class="${cls}${old}" style="background:${state.complexion.hex}">
+    <div class="hair" style="background:${hairColorFor()}"></div>
+    ${!big?'<div class="specs"></div>':''}
+  </div>`;
+}
+
+function statsHtml(){
+  return `<div class="stats">
+    ${statRow('wealth','Wealth')}
+    ${statRow('health','Health')}
+    ${statRow('happiness','Happiness')}
+    ${statRow('education','Education')}
+    ${statRow('career','Career')}
+    ${statRow('love','Love')}
+    ${statRow('family','Family')}
+    ${statRow('faith','Faith')}
+  </div>`;
+}
+
+function logHtml(){
+  const items = state.log.map(l=>`<div class="log-item"><span class="a">${l.age}</span>${l.txt}</div>`).join('');
+  return `<div class="log-wrap">
+    <button class="log-toggle" onclick="toggleLog()">&#9776; Life ledger (${state.log.length} entries)</button>
+    <div class="log-list" id="logList">${items}</div>
+  </div>`;
+}
+function toggleLog(){ document.getElementById('logList').classList.toggle('open'); }
+
+function timelineHtml(){
+  if(!state.stamps.length) return '';
+  const chips = state.stamps.map(a=>`<div class="stamp">${a}</div>`).join('');
+  return `<div class="timeline"><div class="th">Stamped years</div><div class="stamps">${chips}</div></div>`;
+}
+
+function deltaChips(deltas){
+  const labels={wealth:'Wealth',health:'Health',happiness:'Happiness',education:'Education',career:'Career',love:'Love',family:'Family',faith:'Faith'};
+  return Object.entries(deltas).filter(([k,v])=>v!==0).map(([k,v])=>
+    `<span class="delta-chip ${v>0?'delta-pos':'delta-neg'}">${labels[k]||k} ${fmtSigned(v)}</span>`
+  ).join('');
+}
+
+function matrixHtml(built){
+  const mx = built.matrix;
+  const colHeaders = mx.cols.map(c=>`<th>${c.label}</th>`).join('');
+  const rows = mx.rows.map(r=>{
+    const cells = mx.cols.map(c=>{
+      const cell = mx.payoff[r.key][c.key];
+      const parts=[];
+      for(const k in cell){ if(k!=='text' && cell[k]!==0) parts.push(`${k} ${fmtSigned(cell[k])}`); }
+      return `<td>${parts.join('<br>')||'&mdash;'}</td>`;
+    }).join('');
+    return `<tr><td class="rowh">${r.label}</td>${cells}</tr>`;
+  }).join('');
+  return `<table class="payoff"><tr><th></th>${colHeaders}</tr>${rows}</table>`;
+}
+
+function render(){
+  const app=document.getElementById('app');
+  if(state.screen==='intro'){
+    app.innerHTML = `
+    <div class="masthead">
+      <div><div class="eyebrow">A Simulation</div><h1>Ledger of a Life</h1></div>
+    </div>
+    <div class="center-card">
+      ${avatarHtml(true)}
+      <h2>${state.name}</h2>
+      <p>Born ${state.sex.toLowerCase()}, ${state.complexion.label} complexion, into a ${state.tier.toLowerCase()} family in ${state.place}, ${state.country}. None of it chosen &mdash; the raw deal every life starts with.</p>
+      <div class="facts">
+        <div><b>${state.sex}</b>sex</div>
+        <div><b>${state.tier}</b>family tier</div>
+        <div><b>${state.complexion.label}</b>complexion</div>
+        <div><b>${state.country}</b>homeland</div>
+      </div>
+      <p style="margin-top:16px;font-size:13px;">From here, as consciousness and reason develop, the choices become ${state.name.split(' ')[0]}'s own &mdash; each one a small game played against time, chance, and other people.</p>
+      <button class="begin-btn" onclick="beginLife()">Begin the Game</button>
+    </div>`;
+    return;
+  }
+
+  if(state.screen==='end'){
+    const avgStats = ['wealth','health','happiness','education','career','love','family','faith'].map(k=>state.stats[k]);
+    const legacy = Math.round(avgStats.reduce((a,b)=>a+b,0)/avgStats.length + state.stamps.length*0.6);
+    let epitaphBits=[];
+    epitaphBits.push(state.stats.wealth>=66?'died comfortable':state.stats.wealth<=33?'died with little material wealth':'died with modest means');
+    epitaphBits.push(state.flags.kids>0? `left behind ${state.flags.kids} child${state.flags.kids>1?'ren':''}`:'left no children');
+    epitaphBits.push(state.stats.faith>=66?'faithful to the end':state.stats.faith<=33?'a committed skeptic':'quietly spiritual');
+    epitaphBits.push(state.stats.happiness>=66?'and, by most accounts, happy':state.stats.happiness<=33?'and carried real regrets':'and mostly at peace');
+    app.innerHTML = `
+    <div class="masthead">
+      <div><div class="eyebrow">Final Entry</div><h1>Ledger of a Life</h1></div>
+    </div>
+    <div class="center-card">
+      ${avatarHtml(true)}
+      <h2>${state.name}</h2>
+      <p>${state.tier} beginnings in ${state.place}, ${state.country} &middot; lived to age ${state.age}</p>
+      <div class="epitaph">"${state.name.split(' ')[0]} ${epitaphBits.join(', ')}."</div>
+      <div class="th" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--ink-dim);text-transform:uppercase;">Legacy score</div>
+      <div class="legacy-score">${legacy}</div>
+      <div class="end-stats">
+        ${['wealth','health','happiness','education','career','love','family','faith'].map(k=>`<div class="es"><div class="l">${k}</div><div class="v" style="color:${statColor(state.stats[k])}">${state.stats[k]}</div></div>`).join('')}
+      </div>
+      ${logHtml()}
+      <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="begin-btn" onclick="openReport()">View Game Theory Report</button>
+        <button class="begin-btn" style="background:transparent;border:1.5px solid var(--gold-dim);color:var(--ink);" onclick="resetGame()">Live Another Life</button>
+      </div>
+    </div>`;
+    const ll=document.getElementById('logList'); if(ll) ll.classList.add('open');
+    return;
+  }
+
+  if(state.screen==='report'){
+    app.innerHTML = `
+    <div class="masthead">
+      <div><div class="eyebrow">Final Entry</div><h1>Ledger of a Life</h1></div>
+    </div>
+    <div class="report-actions">
+      <button class="btn-ghost" onclick="state.screen='end'; render();">&larr; Back</button>
+      <button class="btn-primary" id="pdfBtn" onclick="downloadReportPdf()">Download PDF</button>
+      <button class="btn-ghost" onclick="resetGame()">Live Another Life</button>
+    </div>
+    ${reportHtml(reportModel)}
+    `;
+    setTimeout(renderReportCharts, 0);
+    return;
+  }
+
+  // game screen
+  const built = state.currentMilestone;
+  let bodyHtml='';
+  if(state.pendingResult){
+    bodyHtml += `<div class="result-box">${state.pendingResult.text}<div class="deltas">${deltaChips(state.pendingResult.deltas)}</div></div>
+    <button class="continue-btn" onclick="nextStep()">Continue &rarr;</button>`;
+  } else if(built.auto){
+    bodyHtml += `<button class="continue-btn" onclick="nextStep()">Continue &rarr;</button>`;
+  } else if(built.isMatrix || built.matrix){
+    bodyHtml += `<div class="matrix-note">${built.note||''}</div>`;
+    bodyHtml += matrixHtml(built);
+    bodyHtml += `<div class="choices">` + built.matrix.rows.map(r=>
+      `<button class="choice-btn" onclick="resolveMatrix('${r.key}')"><div class="clabel">${r.label}</div></button>`
+    ).join('') + `</div>`;
+  } else {
+    bodyHtml += `<div class="choices">` + built.choices.map((c,i)=>
+      `<button class="choice-btn" onclick="makeChoice(${i})"><div class="clabel">${c.label}</div><div class="csub">${c.sub}</div></button>`
+    ).join('') + `</div>`;
+  }
+
+  app.innerHTML = `
+  <div class="masthead">
+    <div><div class="eyebrow">Ledger of a Life</div><h1>${state.name}</h1></div>
+    <div class="clock"><b>${state.age}</b>years old</div>
+  </div>
+  <div class="idcard">
+    ${avatarHtml(false)}
+    <div class="idmeta">
+      <div class="name">${state.name}</div>
+      <div class="sub">
+        <span>${state.sex}</span><span>${state.complexion.label}</span><span>${state.tier}</span><br>
+        <span>${state.place}, ${state.country}</span>
+      </div>
+    </div>
+  </div>
+  ${statsHtml()}
+  <div class="card">
+    <div class="age-tag">Age ${state.age}${built.elder?' &middot; later years':''}</div>
+    <h2>${built.title}</h2>
+    <p class="narr">${built.narr}</p>
+    ${bodyHtml}
+  </div>
+  ${timelineHtml()}
+  ${logHtml()}
+  `;
+}
+
+function beginLife(){
+  nextStep();
+}
+function resetGame(){
+  newLife();
+  render();
+}
+
+/* initial boot: generate a life and show the intro/birth reveal screen */
+newLife();
+render();
+</script>
+<!-- Built 2026-08-09 19:18 UTC · commit unreleased -->
+</body>
+</html>
+
