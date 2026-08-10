@@ -4,7 +4,7 @@ A browser-based life simulation game. You're born into a random hand of circumst
 
 When the life ends, it generates a full **Game Theory Report**: whether you played more like a collaborator or a defector, how your decisions compared to the mathematically dominant strategy at every single stage, and how your outcome stacks up against 150 alternate lives simulated from the same starting hand — downloadable as a PDF.
 
-**[Play it here](#)** ← replace this with your live GitHub Pages link once it's deployed (see below)
+**[Play it here](https://allen00701.github.io/ledger-of-a-life/)** ← replace this with your live GitHub Pages link once it's deployed (see below)
 
 ## What's inside
 
